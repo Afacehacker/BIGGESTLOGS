@@ -67,6 +67,10 @@ app.set('trust proxy', 1);
 const allowedOrigins = [
     'https://biggestlogs.vercel.app',
     'https://biggestlogs-one.vercel.app',
+    'https://thebiggestlogs.com.ng',
+    'https://www.thebiggestlogs.com.ng',
+    'http://thebiggestlogs.com.ng',
+    'http://www.thebiggestlogs.com.ng',
     'https://biggestlogg.com.ng',
     'https://www.biggestlogg.com.ng',
     'http://biggestlogg.com.ng',
