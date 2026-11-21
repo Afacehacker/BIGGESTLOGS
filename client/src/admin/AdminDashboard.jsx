@@ -210,7 +210,19 @@ const AccountsTab = ({ accounts, onDelete, onAdd, onEdit }) => (
             {(Array.isArray(accounts) ? accounts : []).map(acc => (
                 <div key={acc._id} className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700/60 flex items-center justify-between shadow-sm hover:shadow-md transition-shadow">
                     <div className="flex items-center gap-4">
-                        <img src={acc.image || 'https://via.placeholder.com/150'} className="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700" />
+                        <img 
+                            src={acc.image || 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=150&q=80'} 
+                            className="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700" 
+                            onError={(e) => {
+                                e.target.onerror = null;
+                                const p = (acc.platform || acc.type || '').toLowerCase();
+                                if (p.includes('tiktok')) e.target.src = 'https://images.unsplash.com/photo-1598128558393-70ff21433be0?auto=format&fit=crop&w=150&q=80';
+                                else if (p.includes('facebook')) e.target.src = 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=150&q=80';
+                                else if (p.includes('instagram')) e.target.src = 'https://images.unsplash.com/photo-1611262588024-d12430b98920?auto=format&fit=crop&w=150&q=80';
+                                else if (p.includes('twitter') || p.includes('x')) e.target.src = 'https://images.unsplash.com/photo-1611605698335-8b1569810432?auto=format&fit=crop&w=150&q=80';
+                                else e.target.src = 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=150&q=80';
+                            }}
+                        />
                         <div>
                             <p className="font-bold text-sm text-slate-900 dark:text-white line-clamp-1">{acc.title}</p>
                             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">₦{acc.price} • Stock: {acc.stock}</p>

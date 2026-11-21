@@ -71,6 +71,16 @@ const ProductDetail = () => {
 
     if (!account) return null;
 
+    const getFallbackPlatformImage = (platform = '') => {
+        const p = platform.toLowerCase();
+        if (p.includes('facebook')) return 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=600&q=80';
+        if (p.includes('instagram')) return 'https://images.unsplash.com/photo-1611262588024-d12430b98920?auto=format&fit=crop&w=600&q=80';
+        if (p.includes('twitter') || p.includes('x')) return 'https://images.unsplash.com/photo-1611605698335-8b1569810432?auto=format&fit=crop&w=600&q=80';
+        if (p.includes('tiktok')) return 'https://images.unsplash.com/photo-1598128558393-70ff21433be0?auto=format&fit=crop&w=600&q=80';
+        if (p.includes('telegram')) return 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80';
+        return 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=800';
+    };
+
     let platColor = 'bg-emerald-600';
     const plat = (account?.platform || '').toLowerCase();
     if(plat.includes('facebook')) platColor = 'bg-[#1877F2]';
@@ -116,6 +126,10 @@ const ProductDetail = () => {
                                             src={activeMediaUrl} 
                                             alt={account.title} 
                                             className="w-full h-full max-h-[350px] object-contain"
+                                            onError={(e) => {
+                                                e.target.onerror = null;
+                                                e.target.src = getFallbackPlatformImage(account.platform || account.type || '');
+                                            }}
                                         />
                                     )}
                                     <div className="absolute inset-x-4 top-4 flex justify-between items-start drop-shadow-md z-10">
@@ -143,7 +157,14 @@ const ProductDetail = () => {
                                                     {isUrlVideo ? (
                                                         <video src={url} className="w-full h-full object-cover" muted playsInline />
                                                     ) : (
-                                                        <img src={url} className="w-full h-full object-cover" />
+                                                        <img 
+                                                            src={url} 
+                                                            className="w-full h-full object-cover" 
+                                                            onError={(e) => {
+                                                                e.target.onerror = null;
+                                                                e.target.src = getFallbackPlatformImage(account.platform || account.type || '');
+                                                            }}
+                                                        />
                                                     )}
                                                 </button>
                                             );

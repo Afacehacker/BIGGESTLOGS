@@ -13,6 +13,17 @@ const ProductCard = ({ account, onPreview }) => {
         }).format(val || 0).replace('NGN', '₦');
     };
 
+    // Platform brand images helper
+    const getPlatformBrandImage = (platform = '') => {
+        const plat = platform.toLowerCase();
+        if (plat.includes('tiktok')) return 'https://images.unsplash.com/photo-1598128558393-70ff21433be0?auto=format&fit=crop&w=150&q=80';
+        if (plat.includes('facebook')) return 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=150&q=80';
+        if (plat.includes('instagram')) return 'https://images.unsplash.com/photo-1611262588024-d12430b98920?auto=format&fit=crop&w=150&q=80';
+        if (plat.includes('twitter') || plat.includes('x')) return 'https://images.unsplash.com/photo-1611605698335-8b1569810432?auto=format&fit=crop&w=150&q=80';
+        if (plat.includes('telegram')) return 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=150&q=80';
+        return 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=150&q=80';
+    };
+
     // Render Product Picture / Platform Brand Image in exact w-12 h-12 rounded-2xl shape
     const getProductPicture = () => {
         // Priority 1: User uploaded account image or media picture
@@ -27,7 +38,7 @@ const ProductCard = ({ account, onPreview }) => {
                         className="w-full h-full object-cover" 
                         onError={(e) => {
                             e.target.onerror = null;
-                            e.target.src = 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=150&q=80';
+                            e.target.src = getPlatformBrandImage(account.platform || account.type || '');
                         }}
                     />
                 </div>

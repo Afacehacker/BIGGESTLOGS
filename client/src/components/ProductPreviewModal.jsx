@@ -66,6 +66,10 @@ const ProductPreviewModal = ({ account, onClose }) => {
                             src={displayImage} 
                             alt={account.title} 
                             className="w-full h-full object-cover"
+                            onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = getFallbackPlatformImage(account.platform || account.type || '');
+                            }}
                         />
                     )}
 
