@@ -6,30 +6,33 @@ const sendAdminNotification = require('../utils/sendEmail');
 // @route   POST /api/transactions/deposit
 // @access  Private
 const createDeposit = async (req, res) => {
-    const { amount, paymentProof } = req.body;
+    const parsedAmount = Number(req.body.amount);
+    const { paymentProof } = req.body;
 
-    if (!amount || amount <= 0) {
-        return res.status(400).json({ message: 'Valid amount is required' });
+    if (!Number.isFinite(parsedAmount) || parsedAmount < 500) {
+        return res.status(400).json({ message: 'Minimum valid deposit amount is ₦500' });
+    }
+    if (!paymentProof || typeof paymentProof !== 'string' || !paymentProof.trim()) {
+        return res.status(400).json({ message: 'Payment receipt screenshot is required' });
     }
 
     const transaction = new Transaction({
         user: req.user._id,
-        amount,
+        amount: parsedAmount,
         type: 'deposit',
-        paymentProof,
-        description: `Deposit request of ₦${amount}`
+        paymentProof: paymentProof.trim(),
+        description: `Deposit request of ₦${parsedAmount}`
     });
 
     const createdTransaction = await transaction.save();
-
-    // Fetch user to get name/email
     const user = await User.findById(req.user._id);
-    
-    // Notify Admin asynchronously
-    sendAdminNotification(
-        'New Deposit Request: ₦' + amount,
-        `Hello Admin,\n\nA new wallet funding/deposit request has been submitted.\n\nUser: ${user.name} (${user.email})\nAmount: ₦${amount}\n\nPlease check the admin panel to view the proof of payment and approve or reject it.`
-    );
+
+    if (user) {
+        sendAdminNotification(
+            'New Deposit Request: ₦' + parsedAmount,
+            `Hello Admin,\n\nA new wallet funding/deposit request has been submitted.\n\nUser: ${user.name} (${user.email})\nAmount: ₦${parsedAmount}\n\nPlease check the admin panel to view the proof of payment and approve or reject it.`
+        );
+    }
 
     res.status(201).json(createdTransaction);
 };
@@ -52,33 +55,37 @@ const getAllTransactions = async (req, res) => {
     res.json(transactions);
 };
 
-// @desc    Update deposit status (Approve/Reject)
+// @desc    Update deposit status (Approve/Reject) atomically
 // @route   PUT /api/transactions/:id/status
 // @access  Private/Admin
 const updateDepositStatus = async (req, res) => {
     const { status } = req.body;
-    const transaction = await Transaction.findById(req.params.id).populate('user');
-
-    if (transaction) {
-        if (transaction.status !== 'pending') {
-            return res.status(400).json({ message: 'Transaction already processed' });
-        }
-
-        transaction.status = status;
-
-        if (status === 'approved') {
-            const userToUpdate = await User.findById(transaction.user._id);
-            if (userToUpdate) {
-                userToUpdate.balance += transaction.amount;
-                await userToUpdate.save();
-            }
-        }
-
-        const updatedTransaction = await transaction.save();
-        res.json(updatedTransaction);
-    } else {
-        res.status(404).json({ message: 'Transaction not found' });
+    if (!['approved', 'rejected'].includes(status)) {
+        return res.status(400).json({ message: 'Invalid deposit status. Must be approved or rejected.' });
     }
+
+    // Atomically transition from pending so double-clicks cannot credit twice
+    const updatedTransaction = await Transaction.findOneAndUpdate(
+        { _id: req.params.id, status: 'pending', type: 'deposit' },
+        { status },
+        { new: true }
+    );
+
+    if (!updatedTransaction) {
+        const existing = await Transaction.findById(req.params.id);
+        if (!existing) {
+            return res.status(404).json({ message: 'Transaction not found' });
+        }
+        return res.status(400).json({ message: 'Transaction already processed' });
+    }
+
+    if (status === 'approved') {
+        await User.findByIdAndUpdate(updatedTransaction.user, {
+            $inc: { balance: updatedTransaction.amount }
+        });
+    }
+
+    res.json(updatedTransaction);
 };
 
 module.exports = { createDeposit, getMyTransactions, getAllTransactions, updateDepositStatus };

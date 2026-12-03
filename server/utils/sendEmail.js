@@ -1,10 +1,10 @@
 const nodemailer = require('nodemailer');
 
-const sendAdminNotification = async (subject, message) => {
+const sendEmail = async (to, subject, message) => {
     try {
         if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
             console.log("Email credentials not set in .env. Skipping email notification.");
-            return;
+            return false;
         }
 
         const transporter = nodemailer.createTransport({
@@ -17,16 +17,24 @@ const sendAdminNotification = async (subject, message) => {
 
         const mailOptions = {
             from: `BiggestLogs System <${process.env.EMAIL_USER}>`,
-            to: 'afaceabolade@gmail.com', // Admin email
-            subject: subject,
+            to,
+            subject,
             text: message,
         };
 
         await transporter.sendMail(mailOptions);
-        console.log(`Notification sent to afaceabolade@gmail.com: ${subject}`);
+        console.log(`Email sent to ${to}: ${subject}`);
+        return true;
     } catch (error) {
         console.error('Failed to send email notification:', error.message);
+        return false;
     }
 };
 
+const sendAdminNotification = async (subject, message) => {
+    const adminEmail = process.env.ADMIN_EMAIL || 'afaceabolade@gmail.com';
+    return sendEmail(adminEmail, subject, message);
+};
+
+sendAdminNotification.sendEmail = sendEmail;
 module.exports = sendAdminNotification;

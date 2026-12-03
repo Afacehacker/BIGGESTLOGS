@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Wallet, CheckCircle, ChevronRight, HelpCircle, User as UserIcon, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Wallet, CheckCircle, ChevronRight, HelpCircle, User as UserIcon, ShieldCheck, Minus, Plus } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import API from '../services/api';
 import { AuthContext } from '../context/AuthContext';
@@ -8,17 +8,20 @@ import { AuthContext } from '../context/AuthContext';
 const ProductDetail = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { user } = useContext(AuthContext);
+    const { user, fetchUser } = useContext(AuthContext);
 
     const [account, setAccount] = useState(null);
     const [loading, setLoading] = useState(true);
     const [placingOrder, setPlacingOrder] = useState(false);
     const [activeMediaIndex, setActiveMediaIndex] = useState(0);
+    const [quantity, setQuantity] = useState(1);
     const [currentUser, setCurrentUser] = useState(user);
 
     useEffect(() => {
-        if(user) {
+        if (user) {
             API.get('/users/profile').then(res => setCurrentUser(res.data)).catch(() => {});
+        } else {
+            setCurrentUser(null);
         }
     }, [user]);
 
@@ -27,6 +30,7 @@ const ProductDetail = () => {
             try {
                 const { data } = await API.get(`/accounts/${id}`);
                 setAccount(data);
+                setQuantity(1);
             } catch (error) {
                 toast.error('Account not found');
                 navigate('/shop');
@@ -36,6 +40,9 @@ const ProductDetail = () => {
         fetchAccount();
     }, [id, navigate]);
 
+    const totalPrice = (account?.price || 0) * quantity;
+    const availableBalance = currentUser?.balance ?? user?.balance ?? 0;
+
     const handlePurchase = async () => {
         if (!user) {
             toast.error('Please login to continue');
@@ -43,7 +50,7 @@ const ProductDetail = () => {
             return;
         }
 
-        if(currentUser.balance < account.price) {
+        if (availableBalance < totalPrice) {
             toast.error('Insufficient balance. Fund wallet first.');
             navigate('/wallet');
             return;
@@ -51,13 +58,15 @@ const ProductDetail = () => {
 
         setPlacingOrder(true);
         try {
-            await API.post('/orders', { accountId: account._id });
+            await API.post('/orders', { accountId: account._id, quantity });
             toast.success('Purchase successful! Credentials saved in your Orders.');
-            
+
+            if (fetchUser) {
+                await fetchUser();
+            }
             const res = await API.get('/users/profile');
             setCurrentUser(res.data);
             navigate('/dashboard');
-            
         } catch (error) {
             toast.error(error.response?.data?.message || 'Failed to place order');
         } finally {
@@ -83,14 +92,13 @@ const ProductDetail = () => {
 
     let platColor = 'bg-emerald-600';
     const plat = (account?.platform || '').toLowerCase();
-    if(plat.includes('facebook')) platColor = 'bg-[#1877F2]';
-    if(plat.includes('twitter')) platColor = 'bg-black dark:bg-slate-800';
-    if(plat.includes('instagram')) platColor = 'bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600';
-    if(plat.includes('tools')) platColor = 'bg-emerald-700';
+    if (plat.includes('facebook')) platColor = 'bg-[#1877F2]';
+    if (plat.includes('twitter')) platColor = 'bg-black dark:bg-slate-800';
+    if (plat.includes('instagram')) platColor = 'bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600';
+    if (plat.includes('tools')) platColor = 'bg-emerald-700';
 
     return (
         <div className="bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-300 pb-32">
-            
             {/* Nav Header */}
             <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 py-3 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between sticky top-[60px] z-40">
                 <button onClick={() => navigate(-1)} className="p-2 rounded-xl bg-emerald-50 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 border border-emerald-100 dark:border-slate-700 transition-colors shrink-0">
@@ -101,11 +109,12 @@ const ProductDetail = () => {
             </div>
 
             <div className="max-w-xl mx-auto pt-4 px-4">
-                
                 {/* Product Main Display */}
                 <div className="bg-white dark:bg-slate-900 rounded-3xl p-3 border border-gray-100 dark:border-slate-800 shadow-sm mb-6">
                     {(() => {
-                        const mediaList = account.media && account.media.length > 0 ? account.media : [account.image || 'https://via.placeholder.com/600'];
+                        const mediaList = account.media && account.media.length > 0
+                            ? account.media
+                            : [account.image || getFallbackPlatformImage(account.platform || account.type || '')];
                         const activeMediaUrl = mediaList[activeMediaIndex] || mediaList[0];
                         const isVideo = activeMediaUrl.includes('/video/upload/') || activeMediaUrl.match(/\.(mp4|mov|avi|webm)$/i);
 
@@ -113,18 +122,18 @@ const ProductDetail = () => {
                             <>
                                 <div className={`${platColor} w-full rounded-2xl flex items-center justify-center relative overflow-hidden aspect-video max-h-[350px] bg-black/10`}>
                                     {isVideo ? (
-                                        <video 
-                                            src={activeMediaUrl} 
-                                            className="w-full h-full max-h-[350px] object-contain" 
-                                            controls 
-                                            autoPlay 
-                                            muted 
-                                            playsInline 
+                                        <video
+                                            src={activeMediaUrl}
+                                            className="w-full h-full max-h-[350px] object-contain"
+                                            controls
+                                            autoPlay
+                                            muted
+                                            playsInline
                                         />
                                     ) : (
-                                        <img 
-                                            src={activeMediaUrl} 
-                                            alt={account.title} 
+                                        <img
+                                            src={activeMediaUrl}
+                                            alt={account.title}
                                             className="w-full h-full max-h-[350px] object-contain"
                                             onError={(e) => {
                                                 e.target.onerror = null;
@@ -137,7 +146,7 @@ const ProductDetail = () => {
                                             {account.platform}
                                         </span>
                                         <span className="bg-emerald-600 text-white font-black text-[10px] px-2.5 py-1 rounded-full tracking-normal flex items-center gap-1 shadow-sm border border-emerald-400">
-                                            <CheckCircle size={12}/> {account.quality || 99}% Quality
+                                            <CheckCircle size={12} /> {account.quality || 99}% Quality
                                         </span>
                                     </div>
                                 </div>
@@ -157,9 +166,10 @@ const ProductDetail = () => {
                                                     {isUrlVideo ? (
                                                         <video src={url} className="w-full h-full object-cover" muted playsInline />
                                                     ) : (
-                                                        <img 
-                                                            src={url} 
-                                                            className="w-full h-full object-cover" 
+                                                        <img
+                                                            src={url}
+                                                            alt=""
+                                                            className="w-full h-full object-cover"
                                                             onError={(e) => {
                                                                 e.target.onerror = null;
                                                                 e.target.src = getFallbackPlatformImage(account.platform || account.type || '');
@@ -178,7 +188,7 @@ const ProductDetail = () => {
                     <div className="p-4 space-y-4">
                         <div>
                             <h1 className="text-xl font-black text-slate-900 dark:text-white leading-tight mb-2">{account.title}</h1>
-                            <p className="text-slate-600 dark:text-slate-300 text-xs md:text-sm leading-relaxed">{account.description}</p>
+                            <p className="text-slate-600 dark:text-slate-300 text-xs md:text-sm leading-relaxed whitespace-pre-line">{account.description}</p>
                         </div>
 
                         {/* Price Details Block */}
@@ -227,17 +237,44 @@ const ProductDetail = () => {
                                     </div>
                                     <div>
                                         <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Wallet Balance</p>
-                                        <p className="font-black text-base text-slate-900 dark:text-white">₦{currentUser?.balance?.toLocaleString() || '0'}</p>
+                                        <p className="font-black text-base text-slate-900 dark:text-white">₦{availableBalance.toLocaleString()}</p>
                                     </div>
                                 </div>
                                 <ChevronRight size={18} className="text-slate-400" />
                             </div>
 
+                            {/* Quantity Selector */}
+                            {account.stock > 1 && (
+                                <div className="flex items-center justify-between mb-5 pb-4 border-b border-gray-100 dark:border-slate-800">
+                                    <div>
+                                        <p className="text-xs font-black text-slate-700 dark:text-slate-200">Select Quantity</p>
+                                        <p className="text-[11px] text-slate-400 font-semibold">Max {account.stock} available</p>
+                                    </div>
+                                    <div className="flex items-center gap-3 bg-slate-50 dark:bg-slate-800 p-1.5 rounded-xl border border-gray-200 dark:border-slate-700">
+                                        <button
+                                            type="button"
+                                            onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                                            className="p-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-white shadow-xs hover:bg-emerald-50 dark:hover:bg-slate-600"
+                                        >
+                                            <Minus size={14} />
+                                        </button>
+                                        <span className="font-black text-sm w-6 text-center">{quantity}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setQuantity(q => Math.min(account.stock, q + 1))}
+                                            className="p-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-white shadow-xs hover:bg-emerald-50 dark:hover:bg-slate-600"
+                                        >
+                                            <Plus size={14} />
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Buy Logic */}
-                            {currentUser?.balance < account.price ? (
+                            {availableBalance < totalPrice ? (
                                 <div>
                                     <div className="flex items-center justify-center gap-2 text-rose-600 dark:text-rose-400 font-extrabold mb-4 bg-rose-50 dark:bg-rose-950/40 py-3 rounded-xl border border-rose-200 dark:border-rose-900 text-xs">
-                                        <HelpCircle size={16} /> Insufficient Balance for this item
+                                        <HelpCircle size={16} /> Insufficient Balance for ₦{totalPrice.toLocaleString()}
                                     </div>
                                     <Link to="/wallet" className="block w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-600/25">
                                         Fund Wallet Now
@@ -249,18 +286,16 @@ const ProductDetail = () => {
                                     disabled={placingOrder}
                                     className="w-full bg-emerald-600 hover:bg-emerald-700 transition-all text-white py-4 rounded-2xl font-black text-sm shadow-xl shadow-emerald-600/20 disabled:opacity-50 flex items-center justify-center gap-2 active:scale-95"
                                 >
-                                    {placingOrder ? 'Processing Order...' : `Buy Now • ₦${account.price.toLocaleString()}`}
+                                    {placingOrder ? 'Processing Order...' : `Buy ${quantity > 1 ? `${quantity}x ` : ''}Now • ₦${totalPrice.toLocaleString()}`}
                                     {!placingOrder && <ChevronRight size={18} />}
                                 </button>
                             )}
                         </div>
                     )}
                 </div>
-                
             </div>
         </div>
     );
 };
 
 export default ProductDetail;
-

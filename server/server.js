@@ -64,9 +64,9 @@ const app = express();
 // Trust the reverse proxy (e.g., Render, Heroku) so req.ip has the client's real IP
 app.set('trust proxy', 1);
 
+const envOrigins = process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map(s => s.trim()) : [];
+
 const allowedOrigins = [
-    'https://biggestlogs.vercel.app',
-    'https://biggestlogs-one.vercel.app',
     'https://thebiggestlogs.com.ng',
     'https://www.thebiggestlogs.com.ng',
     'http://thebiggestlogs.com.ng',
@@ -75,33 +75,48 @@ const allowedOrigins = [
     'https://www.biggestlogg.com.ng',
     'http://biggestlogg.com.ng',
     'http://www.biggestlogg.com.ng',
+    'https://biggestlogs.vercel.app',
+    'https://biggestlogs-one.vercel.app',
     'http://localhost:5173',
     'http://localhost:5174',
-    'http://localhost:3000'
+    'http://localhost:3000',
+    ...envOrigins
 ];
 
-// 1. ABSOLUTE TOP - CORS Configuration
-app.use(cors({
+const isOriginAllowed = (origin) => {
+    if (!origin) return true;
+    const cleanOrigin = origin.replace(/\/+$/, '');
+    if (allowedOrigins.includes(cleanOrigin)) return true;
+    if (/^https:\/\/.*\.vercel\.app$/.test(cleanOrigin)) return true;
+    if (/^https?:\/\/(.*\.)?thebiggestlogs\.com\.ng$/.test(cleanOrigin)) return true;
+    if (/^https?:\/\/(.*\.)?biggestlogg\.com\.ng$/.test(cleanOrigin)) return true;
+    return false;
+};
+
+const corsOptions = {
     origin: function (origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (isOriginAllowed(origin)) {
             callback(null, true);
         } else {
-            callback(null, false); // Return false instead of throwing error to avoid unhandled rejections
+            callback(null, false);
         }
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
     credentials: true,
     optionsSuccessStatus: 200
-}));
+};
+
+// 1. ABSOLUTE TOP - CORS Configuration
+app.use(cors(corsOptions));
 
 // 2. Handle Preflight for all routes
-app.options('*', cors());
+app.options('*', cors(corsOptions));
 
 const server = http.createServer(app);
 
 // Initialize Socket.io
-const io = initSocket(server);
+const io = initSocket(server, allowedOrigins);
 
 // Make io accessible in routes if needed
 app.set('socketio', io);

@@ -43,7 +43,7 @@ const Navbar = () => {
                         {isDarkMode ? <Sun size={18} className="text-amber-400 animate-pulse" /> : <Moon size={18} className="text-emerald-700" />}
                     </button>
 
-                    {(user?.isAdmin || user?.name?.toLowerCase().includes('admin')) && (
+                    {user?.isAdmin && (
                         <Link to="/admin" className="flex items-center gap-1.5 text-[11px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors">
                             <Rocket size={14} /> <span>ADMIN</span>
                         </Link>
@@ -101,7 +101,7 @@ const Navbar = () => {
                         <span className="text-[10px] whitespace-nowrap">Orders</span>
                     </Link>
 
-                    {(user?.isAdmin || user?.name?.toLowerCase().includes('admin')) && (
+                    {user?.isAdmin && (
                         <Link to="/admin" className={`flex flex-col items-center gap-1 transition-all ${location.pathname.startsWith('/admin') ? 'text-emerald-600 dark:text-emerald-400 font-extrabold scale-105' : 'text-slate-400 dark:text-slate-500 font-medium hover:text-slate-600'}`}>
                             <div className="p-1">
                                 <Rocket strokeWidth={location.pathname.startsWith('/admin') ? 2.5 : 2} size={22} />

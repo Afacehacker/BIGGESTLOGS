@@ -13,7 +13,7 @@ const faqs = [
     },
     {
         q: "How do I fund my BIGGESTLOGS wallet?",
-        a: "You can fund your wallet via automatic Bank Transfer, Debit Card, or Cryptocurrency (USDT/BTC/LTC). Once confirmed, your wallet balance updates immediately so you can shop anytime."
+        a: "Open the Wallet page, transfer to the listed bank account (please note OPay transfers are not supported), and upload your payment receipt screenshot. Once verified by an admin, your wallet balance updates so you can buy instantly anytime."
     },
     {
         q: "Are the social media accounts pre-checked and aged?",

@@ -193,7 +193,12 @@ const Wallet = () => {
                                 required={!paymentProof}
                             />
                             {uploading && <p className="text-xs text-emerald-600 font-bold mt-2 animate-pulse">Uploading proof image...</p>}
-                            {paymentProof && <p className="text-xs text-emerald-600 font-bold mt-2 flex items-center gap-1"><CheckCircle size={14} /> Receipt attached</p>}
+                            {paymentProof && (
+                                <div className="mt-3 space-y-2">
+                                    <p className="text-xs text-emerald-600 font-bold flex items-center gap-1"><CheckCircle size={14} /> Receipt attached</p>
+                                    <img src={paymentProof} alt="Payment receipt preview" className="max-h-40 rounded-xl border border-emerald-200 dark:border-slate-700 object-contain" />
+                                </div>
+                            )}
                         </div>
                         <button disabled={loading || uploading} type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-4 rounded-2xl shadow-lg shadow-emerald-600/20 transition-all mt-4 flex items-center justify-center gap-2 active:scale-95">
                             {loading ? 'Processing...' : <><PlusCircle size={18} /> Submit Deposit</>}

@@ -1,9 +1,42 @@
 const socketIO = require('socket.io');
 
-const initSocket = (server) => {
+const defaultAllowedOrigins = [
+    'https://thebiggestlogs.com.ng',
+    'https://www.thebiggestlogs.com.ng',
+    'http://thebiggestlogs.com.ng',
+    'http://www.thebiggestlogs.com.ng',
+    'https://biggestlogs.vercel.app',
+    'https://biggestlogs-one.vercel.app',
+    'https://biggestlogg.com.ng',
+    'https://www.biggestlogg.com.ng',
+    'http://biggestlogg.com.ng',
+    'http://www.biggestlogg.com.ng',
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://localhost:3000'
+];
+
+const isOriginAllowed = (origin, customAllowed = defaultAllowedOrigins) => {
+    if (!origin) return true;
+    const cleanOrigin = origin.replace(/\/+$/, '');
+    if (customAllowed.includes(cleanOrigin)) return true;
+    if (/^https:\/\/.*\.vercel\.app$/.test(cleanOrigin)) return true;
+    if (/^https?:\/\/(.*\.)?thebiggestlogs\.com\.ng$/.test(cleanOrigin)) return true;
+    if (/^https?:\/\/(.*\.)?biggestlogg\.com\.ng$/.test(cleanOrigin)) return true;
+    return false;
+};
+
+const initSocket = (server, customOrigins) => {
+    const allowed = Array.isArray(customOrigins) ? customOrigins : defaultAllowedOrigins;
     const io = socketIO(server, {
         cors: {
-            origin: 'https://biggestlogs.vercel.app',
+            origin: (origin, callback) => {
+                if (isOriginAllowed(origin, allowed)) {
+                    callback(null, true);
+                } else {
+                    callback(null, false);
+                }
+            },
             methods: ['GET', 'POST'],
             credentials: true
         }

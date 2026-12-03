@@ -8,11 +8,13 @@ const WelcomePopup = () => {
     const { settings } = useContext(SettingsContext);
 
     useEffect(() => {
+        if (sessionStorage.getItem('welcomePopupDismissed')) return;
         const timer = setTimeout(() => setIsOpen(true), 1500); // 1.5s delay
         return () => clearTimeout(timer);
     }, []);
 
     const closePopup = () => {
+        sessionStorage.setItem('welcomePopupDismissed', 'true');
         setIsOpen(false);
     };
 

@@ -386,9 +386,9 @@ const Home = () => {
                             <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center mx-auto mb-3 font-black border border-teal-100 dark:border-teal-800">
                                 <RefreshCw size={24} />
                             </div>
-                            <h3 className="font-extrabold text-sm text-slate-900 dark:text-white mb-1">Automated Wallet Deposit</h3>
+                            <h3 className="font-extrabold text-sm text-slate-900 dark:text-white mb-1">Fast Wallet Funding</h3>
                             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
-                                Fund your wallet with Bank Transfer, Debit Card, or Crypto anytime 24/7.
+                                Fund your wallet via Bank Transfer with quick receipt verification and shop 24/7 with instant order delivery.
                             </p>
                         </div>
                     </div>
@@ -401,13 +401,13 @@ const Home = () => {
                 <FAQ />
             </div>
 
-            {/* Floating Telegram Support Button */}
+            {/* Floating Telegram Support Button (stacked cleanly above ChatWidget when logged in) */}
             <a 
                 href={settings?.telegramLink || "https://t.me/boostnaija1"} 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 aria-label="Telegram Support"
-                className="fixed bottom-20 md:bottom-10 right-4 sm:right-8 bg-emerald-600 hover:bg-emerald-700 transition-all p-3.5 sm:p-4 rounded-full shadow-2xl z-40 flex items-center justify-center border-2 border-white dark:border-slate-800 transform hover:scale-110 active:scale-95 shadow-emerald-600/30"
+                className={`fixed ${user && !user.isAdmin ? 'bottom-36 md:bottom-24 right-3 md:right-8' : 'bottom-20 md:bottom-10 right-4 sm:right-8'} bg-emerald-600 hover:bg-emerald-700 transition-all p-3.5 sm:p-4 rounded-full shadow-2xl z-40 flex items-center justify-center border-2 border-white dark:border-slate-800 transform hover:scale-110 active:scale-95 shadow-emerald-600/30`}
             >
                 <Send size={22} className="text-white -ml-0.5 mt-0.5" fill="currentColor" />
             </a>

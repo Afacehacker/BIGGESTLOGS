@@ -3,16 +3,6 @@ const { getClientIp, isPrivateIp } = require('../utils/ipHelper');
 
 const checkBlockedIp = async (req, res, next) => {
     const ip = getClientIp(req);
-    
-    // TEMPORARY FIX: Allow admin to clear blocklist by passing ?unblock=true in the request
-    if (req.query.unblock === 'true') {
-        try {
-            await BlockedIP.deleteMany({});
-            console.log('All blocked IPs cleared via query parameter!');
-        } catch (err) {
-            console.error('Error clearing blocked IPs:', err);
-        }
-    }
 
     if (ip && !isPrivateIp(ip)) {
         try {

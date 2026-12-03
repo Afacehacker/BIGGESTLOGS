@@ -11,6 +11,7 @@ const accountSchema = mongoose.Schema(
         image: { type: String }, // URL to screenshot
         media: [{ type: String }], // Array of all uploaded images/videos
         credentials: { type: String, required: true }, // Encrypted or plain text for the buyer
+        credentialsPool: [{ type: String }], // Optional per-unit unique credentials (1 line = 1 unit)
         badges: [{ type: String }], // e.g., ['verified', 'aged', 'premium']
         quality: { type: Number, default: 100 }, // 0 to 100
     },

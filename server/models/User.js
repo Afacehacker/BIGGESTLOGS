@@ -9,6 +9,8 @@ const userSchema = mongoose.Schema(
         isAdmin: { type: Boolean, required: true, default: false },
         balance: { type: Number, required: true, default: 0 },
         lastIp: { type: String, default: null },
+        resetPasswordToken: { type: String },
+        resetPasswordExpires: { type: Date },
     },
     { timestamps: true }
 );
@@ -19,10 +21,11 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
 
 userSchema.pre('save', async function (next) {
     if (!this.isModified('password')) {
-        next();
+        return next();
     }
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);
+    next();
 });
 
 const User = mongoose.model('User', userSchema);

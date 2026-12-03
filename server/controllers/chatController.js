@@ -32,8 +32,12 @@ const sendMessage = async (req, res) => {
 
     if (!chat) return res.status(404).json({ message: 'Conversation not found' });
 
+    const effectiveSender = req.user.isAdmin
+        ? (senderType || 'admin')
+        : (senderType === 'bot' ? 'bot' : 'user');
+
     const newMessage = {
-        sender: senderType || (req.user.isAdmin ? 'admin' : 'user'),
+        sender: effectiveSender,
         message,
         image,
         status: 'sent',
@@ -43,9 +47,9 @@ const sendMessage = async (req, res) => {
     chat.messages.push(newMessage);
     chat.lastMessage = new Date();
     
-    if (req.user.isAdmin) {
+    if (effectiveSender === 'admin') {
         chat.unreadCountUser += 1;
-    } else {
+    } else if (effectiveSender === 'user') {
         chat.unreadCountAdmin += 1;
     }
 
@@ -113,31 +117,38 @@ const markAsSeen = async (req, res) => {
 // @access  Private/Admin
 const approveChatDeposit = async (req, res) => {
     const { userId, amount, imageUrl } = req.body;
+    const parsedAmount = Number(amount);
 
-    const user = await User.findById(userId);
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+        return res.status(400).json({ message: 'Valid deposit amount is required' });
+    }
+
+    const user = await User.findByIdAndUpdate(
+        userId,
+        { $inc: { balance: parsedAmount } },
+        { new: true }
+    );
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     // Create a transaction record
-    const transaction = await Transaction.create({
+    await Transaction.create({
         user: userId,
-        amount: Number(amount),
+        amount: parsedAmount,
         type: 'deposit',
         status: 'approved',
         paymentProof: imageUrl,
         description: `Deposit approved via chat support`
     });
 
-    user.balance += Number(amount);
-    await user.save();
-
     // Add a confirmation message to chat
     const chat = await Chat.findOne({ user: userId });
     if (chat) {
         chat.messages.push({
             sender: 'admin',
-            message: `✅ Your deposit of ₦${amount} has been approved and credited to your wallet.`,
+            message: `✅ Your deposit of ₦${parsedAmount.toLocaleString()} has been approved and credited to your wallet.`,
             createdAt: new Date()
         });
+        chat.unreadCountUser += 1;
         await chat.save();
     }
 

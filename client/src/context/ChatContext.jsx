@@ -11,10 +11,10 @@ export const ChatProvider = ({ children }) => {
     const [activeChat, setActiveChat] = useState(null);
     const [unreadCount, setUnreadCount] = useState(0);
     const [isTyping, setIsTyping] = useState(false);
+    const [socketInstance, setSocketInstance] = useState(null);
     const socket = useRef();
     const activeChatRef = useRef(null);
     const endpoint = import.meta.env.VITE_SOCKET_URL || 'https://biggestlogs.onrender.com';
-
 
     useEffect(() => {
         activeChatRef.current = activeChat;
@@ -22,19 +22,19 @@ export const ChatProvider = ({ children }) => {
 
     useEffect(() => {
         if (user?._id) {
-            socket.current = io(endpoint);
-            socket.current.emit('addUser', { userId: user._id, isAdmin: user.isAdmin });
+            const s = io(endpoint);
+            socket.current = s;
+            setSocketInstance(s);
+            s.emit('addUser', { userId: user._id, isAdmin: user.isAdmin });
 
-            socket.current.on('getMessage', (data) => {
+            s.on('getMessage', (data) => {
                 const currentActiveChat = activeChatRef.current;
-                
-                // If I am admin, only show message if it's from the user I'm currently chatting with
-                // If I am a user, always show message (it's either from admin or bot)
+
                 const shouldAppend = !user.isAdmin || (user.isAdmin && (data.senderId == currentActiveChat?.user?._id || data.isAdmin));
 
                 if (shouldAppend) {
                     setMessages((prev) => [...prev, {
-                        sender: data.isAdmin ? 'admin' : 'user',
+                        sender: data.senderType || (data.isAdmin ? 'admin' : 'user'),
                         message: data.message,
                         image: data.image,
                         createdAt: data.createdAt || new Date()
@@ -46,13 +46,17 @@ export const ChatProvider = ({ children }) => {
                 }
             });
 
-            socket.current.on('getTyping', (data) => {
+            s.on('getTyping', (data) => {
                 setIsTyping(data.isTyping);
             });
         }
 
         return () => {
-            if (socket.current) socket.current.disconnect();
+            if (socket.current) {
+                socket.current.disconnect();
+                socket.current = null;
+                setSocketInstance(null);
+            }
         };
     }, [user?._id, user?.isAdmin, endpoint]);
 
@@ -70,29 +74,30 @@ export const ChatProvider = ({ children }) => {
     const sendMessage = useCallback(async (message, image, receiverId, senderType) => {
         try {
             const currentUserId = user?._id;
+            const effectiveSender = senderType || (user?.isAdmin ? 'admin' : 'user');
             const msgData = {
                 message,
                 image,
                 userId: receiverId,
-                senderType: senderType || (user?.isAdmin ? 'admin' : 'user')
+                senderType: effectiveSender
             };
 
             await API.post('/chats/message', msgData);
 
-            if (socket.current) {
+            if (socket.current && effectiveSender !== 'bot') {
                 socket.current.emit('sendMessage', {
                     senderId: currentUserId,
                     receiverId: receiverId || 'admin',
                     message,
                     image,
                     isAdmin: user?.isAdmin,
-                    senderType: senderType || (user?.isAdmin ? 'admin' : 'user')
+                    senderType: effectiveSender
                 });
             }
 
             if (!user?.isAdmin || (user?.isAdmin && receiverId == activeChat?.user?._id)) {
                 setMessages(prev => [...prev, {
-                    sender: senderType || (user?.isAdmin ? 'admin' : 'user'),
+                    sender: effectiveSender,
                     message,
                     image,
                     createdAt: new Date()
@@ -123,7 +128,7 @@ export const ChatProvider = ({ children }) => {
             unreadCount,
             setUnreadCount,
             isTyping,
-            socket: socket.current,
+            socket: socketInstance,
             markSeen
         }}>
             {children}

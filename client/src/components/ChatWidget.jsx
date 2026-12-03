@@ -35,7 +35,7 @@ const ChatWidget = () => {
         const text = input.trim();
         setInput('');
 
-        await sendMessage(text, null, 'admin');
+        await sendMessage(text, null, 'admin', 'user');
 
         // Bot responses for options 1-4
         if (text === '1' || text.toLowerCase().includes('buy')) {
@@ -73,7 +73,7 @@ const ChatWidget = () => {
             const { data: imageUrl } = await API.post('/upload', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
-            await sendMessage("", imageUrl, 'admin');
+            await sendMessage("", imageUrl, 'admin', 'user');
             toast.success('Photo sent');
         } catch (error) {
             console.error('Upload failed', error);
