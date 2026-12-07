@@ -13,7 +13,12 @@ export const ChatProvider = ({ children }) => {
     const [socketInstance, setSocketInstance] = useState(null);
     const socket = useRef(null);
     const activeChatRef = useRef(null);
-    const endpoint = import.meta.env.VITE_SOCKET_URL || 'https://biggestlogs.onrender.com';
+    const isLocalHost =
+        typeof window !== 'undefined' &&
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    const endpoint = isLocalHost
+        ? undefined
+        : (import.meta.env.VITE_SOCKET_URL || window.location.origin);
 
     useEffect(() => {
         activeChatRef.current = activeChat;
@@ -28,6 +33,8 @@ export const ChatProvider = ({ children }) => {
         import('socket.io-client').then(({ io }) => {
             if (cancelled) return;
             const s = io(endpoint, {
+                path: '/socket.io',
+                transports: isLocalHost ? ['websocket', 'polling'] : ['polling'],
                 reconnectionAttempts: 5,
                 reconnectionDelay: 3000,
                 reconnectionDelayMax: 15000,

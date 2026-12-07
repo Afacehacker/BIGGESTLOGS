@@ -1,6 +1,18 @@
 {
     "rewrites": [
         {
+            "source": "/api/(.*)",
+            "destination": "https://biggestlogs.onrender.com/api/$1"
+        },
+        {
+            "source": "/socket.io",
+            "destination": "https://biggestlogs.onrender.com/socket.io/"
+        },
+        {
+            "source": "/socket.io/(.*)",
+            "destination": "https://biggestlogs.onrender.com/socket.io/$1"
+        },
+        {
             "source": "/(.*)",
             "destination": "/index.html"
         }

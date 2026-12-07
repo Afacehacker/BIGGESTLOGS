@@ -1,11 +1,15 @@
 import axios from 'axios';
 
+const DIRECT_RENDER_API = import.meta.env.VITE_API_URL || 'https://biggestlogs.onrender.com/api';
+const isLocalHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+// Use same-origin /api (proxied by Vercel rewrites in production, Vite proxy in dev)
+// to eliminate CORS preflights and avoid ISP-level blocks/resets on *.onrender.com.
 const API = axios.create({
-    baseURL: import.meta.env.VITE_API_URL ||
-             (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-                ? '/api'
-                : 'https://biggestlogs.onrender.com/api'),
-    timeout: 30000,
+    baseURL: '/api',
+    timeout: 25000,
 });
 
 API.interceptors.request.use((req) => {
@@ -16,7 +20,6 @@ API.interceptors.request.use((req) => {
     return req;
 });
 
-// Retry idempotent GET requests up to 2 times when Render is waking up or connection drops
 API.interceptors.response.use(
     (response) => response,
     async (error) => {
@@ -25,16 +28,30 @@ API.interceptors.response.use(
             return Promise.reject(error);
         }
 
-        const isRetryable =
+        const status = error.response?.status;
+        const isTransient =
             !error.response ||
             error.code === 'ECONNABORTED' ||
             error.code === 'ERR_NETWORK' ||
-            error.response.status >= 502;
+            status === 404 ||
+            status >= 502;
 
+        if (!isTransient) {
+            return Promise.reject(error);
+        }
+
+        // First retry once on /api after short backoff
         config.__retryCount = config.__retryCount || 0;
-        if (isRetryable && config.__retryCount < 2) {
+        if (config.__retryCount < 1) {
             config.__retryCount += 1;
-            await new Promise((resolve) => setTimeout(resolve, 2000 * config.__retryCount));
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            return API(config);
+        }
+
+        // Fallback to direct Render URL if /api proxy is unavailable or timed out
+        if (!isLocalHost && !config.__triedDirect && DIRECT_RENDER_API !== '/api') {
+            config.__triedDirect = true;
+            config.baseURL = DIRECT_RENDER_API;
             return API(config);
         }
 
