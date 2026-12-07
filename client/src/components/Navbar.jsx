@@ -63,7 +63,7 @@ const Navbar = () => {
                 <Link to="/" className={`font-bold transition-colors ${location.pathname === '/' ? 'text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-600 dark:border-emerald-400 pb-1' : 'text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400'}`}>Home</Link>
                 <Link to="/shop" className={`font-bold transition-colors ${location.pathname === '/shop' ? 'text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-600 dark:border-emerald-400 pb-1' : 'text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400'}`}>Marketplace</Link>
                 <Link to="/dashboard" className={`font-bold transition-colors ${location.pathname === '/dashboard' ? 'text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-600 dark:border-emerald-400 pb-1' : 'text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400'}`}>Orders</Link>
-                <a href={settings?.telegramLink || "https://t.me/boostnaija1"} target="_blank" rel="noopener noreferrer" className="font-bold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Contact Support</a>
+                <a href={settings?.telegramLink || "https://t.me/+9FSF2EH8QvplY2Zk"} target="_blank" rel="noopener noreferrer" className="font-bold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Contact Support</a>
                 {user ? (
                     <button type="button" onClick={handleLogout} className="font-bold text-red-500 hover:text-red-700 transition-colors">Log Out</button>
                 ) : (

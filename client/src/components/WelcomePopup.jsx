@@ -87,7 +87,7 @@ const WelcomePopup = () => {
                     </div>
 
                     <a
-                        href={settings?.telegramLink || "https://t.me/boostnaija1"}
+                        href={settings?.telegramLink || "https://t.me/+9FSF2EH8QvplY2Zk"}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-md shadow-emerald-600/20 active:scale-95 text-sm sm:text-base"

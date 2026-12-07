@@ -37,7 +37,7 @@ const Footer = () => {
                     <h4 className="font-extrabold mb-4 text-slate-900 dark:text-white uppercase tracking-widest text-xs">Support & Community</h4>
                     <p className="text-slate-600 dark:text-slate-400 text-xs md:text-sm mb-4 font-medium">Need help or bulk orders? Join our official Telegram:</p>
                     <div className="flex justify-center md:justify-start gap-4">
-                        <SocialIcon icon={<Send size={20} className="text-white -ml-0.5 mt-0.5" fill="currentColor" />} href={settings?.telegramLink || "https://t.me/boostnaija1"} bg="bg-emerald-600 hover:bg-emerald-700" />
+                        <SocialIcon icon={<Send size={20} className="text-white -ml-0.5 mt-0.5" fill="currentColor" />} href={settings?.telegramLink || "https://t.me/+9FSF2EH8QvplY2Zk"} bg="bg-emerald-600 hover:bg-emerald-700" />
                     </div>
                 </div>
             </div>

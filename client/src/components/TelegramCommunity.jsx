@@ -35,7 +35,7 @@ const TelegramCommunity = () => {
 
                             <div className="flex flex-wrap gap-4 sm:gap-6 items-center">
                                 <a
-                                    href={settings?.telegramLink || "https://t.me/boostnaija1"}
+                                    href={settings?.telegramLink || "https://t.me/+9FSF2EH8QvplY2Zk"}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-4 sm:py-5 px-8 sm:px-10 rounded-2xl flex items-center gap-3 transition-all transform hover:scale-105 active:scale-95 shadow-xl shadow-emerald-600/30 group text-sm sm:text-base"

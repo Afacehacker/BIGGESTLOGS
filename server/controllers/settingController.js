@@ -8,6 +8,9 @@ const getSettings = async (req, res, next) => {
         let settings = await Setting.findOne();
         if (!settings) {
             settings = await Setting.create({});
+        } else if (!settings.telegramLink || settings.telegramLink === 'https://t.me/boostnaija1') {
+            settings.telegramLink = 'https://t.me/+9FSF2EH8QvplY2Zk';
+            await settings.save();
         }
         res.json(settings);
     } catch (error) {

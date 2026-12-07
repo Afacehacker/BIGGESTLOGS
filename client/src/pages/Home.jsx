@@ -427,7 +427,7 @@ const Home = () => {
 
             {/* Floating Telegram Support Button */}
             <a
-                href={settings?.telegramLink || "https://t.me/boostnaija1"}
+                href={settings?.telegramLink || "https://t.me/+9FSF2EH8QvplY2Zk"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Telegram Support"

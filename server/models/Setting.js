@@ -15,7 +15,7 @@ const settingSchema = new mongoose.Schema({
     },
     telegramLink: {
         type: String,
-        default: 'https://t.me/boostnaija1'
+        default: 'https://t.me/+9FSF2EH8QvplY2Zk'
     }
 }, {
     timestamps: true

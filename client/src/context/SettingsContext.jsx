@@ -3,12 +3,12 @@ import API from '../services/api';
 
 export const SettingsContext = createContext();
 
-const SETTINGS_CACHE_KEY = 'cachedSettings_v1';
+const SETTINGS_CACHE_KEY = 'cachedSettings_v2';
 const DEFAULT_SETTINGS = {
     bankName: 'Rubies Microfinance Bank',
     accountName: 'Afeez Salaudeen',
     accountNumber: '8025329616',
-    telegramLink: 'https://t.me/boostnaija1'
+    telegramLink: 'https://t.me/+9FSF2EH8QvplY2Zk'
 };
 
 export const SettingsProvider = ({ children }) => {
