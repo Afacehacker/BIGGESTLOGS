@@ -35,10 +35,11 @@ export const ChatProvider = ({ children }) => {
             const s = io(endpoint, {
                 path: '/socket.io',
                 transports: isLocalHost ? ['websocket', 'polling'] : ['polling'],
-                reconnectionAttempts: 5,
-                reconnectionDelay: 3000,
+                reconnectionAttempts: 3,
+                reconnectionDelay: 4000,
                 reconnectionDelayMax: 15000,
                 timeout: 20000,
+                forceNew: true,
             });
             socket.current = s;
             setSocketInstance(s);

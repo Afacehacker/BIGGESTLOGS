@@ -38,20 +38,45 @@ const AdminDashboard = () => {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const [oRes, aRes, tRes, cRes] = await Promise.all([
+            const results = await Promise.allSettled([
                 API.get('/orders'),
                 API.get('/accounts/admin/all'),
                 API.get('/transactions'),
                 API.get('/chats')
             ]);
-            setOrders(oRes.data);
-            setAccounts(aRes.data);
-            setTransactions(tRes.data);
-            setChats(cRes.data);
-        } catch (error) {
-            toast.error('Failed to fetch admin data');
+            const [oRes, aRes, tRes, cRes] = results;
+            const labels = ['orders', 'accounts', 'transactions', 'chats'];
+            const failed = [];
+
+            if (oRes.status === 'fulfilled') setOrders(oRes.value.data);
+            else failed.push({ name: labels[0], err: oRes.reason });
+
+            if (aRes.status === 'fulfilled') setAccounts(aRes.value.data);
+            else failed.push({ name: labels[1], err: aRes.reason });
+
+            if (tRes.status === 'fulfilled') setTransactions(tRes.value.data);
+            else failed.push({ name: labels[2], err: tRes.reason });
+
+            if (cRes.status === 'fulfilled') setChats(cRes.value.data);
+            else failed.push({ name: labels[3], err: cRes.reason });
+
+            if (failed.length > 0) {
+                console.error('Admin data fetch errors:', failed.map(f => ({
+                    endpoint: f.name,
+                    status: f.err?.response?.status,
+                    message: f.err?.response?.data?.message || f.err?.message
+                })));
+                const firstErr = failed[0].err;
+                const status = firstErr?.response?.status;
+                toast.error(
+                    status === 401 || status === 403
+                        ? 'Session expired or unauthorized. Please log in again.'
+                        : `Failed to fetch ${failed.map(f => f.name).join(', ')} (${status || 'network error'})`
+                );
+            }
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
     const handleStatusUpdate = async (id, payload) => {

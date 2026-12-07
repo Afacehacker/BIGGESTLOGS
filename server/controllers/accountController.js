@@ -49,7 +49,7 @@ const getAccounts = async (req, res) => {
 // @desc    Fetch all accounts for admin (includes credentials & pool)
 // @route   GET /api/accounts/admin/all
 const getAdminAccounts = async (req, res) => {
-    const accounts = await Account.find({}).sort({ createdAt: -1 });
+    const accounts = await Account.find({}).sort({ createdAt: -1 }).lean();
     res.json(accounts);
 };
 

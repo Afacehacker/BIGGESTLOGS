@@ -63,7 +63,8 @@ const sendMessage = async (req, res) => {
 const getAllChats = async (req, res) => {
     const chats = await Chat.find({})
         .populate('user', 'name email balance')
-        .sort({ lastMessage: -1 });
+        .sort({ lastMessage: -1 })
+        .lean();
     res.json(chats);
 };
 

@@ -51,7 +51,10 @@ const getMyTransactions = async (req, res) => {
 // @route   GET /api/transactions
 // @access  Private/Admin
 const getAllTransactions = async (req, res) => {
-    const transactions = await Transaction.find({ type: 'deposit' }).populate('user', 'name email balance').sort({ createdAt: -1 });
+    const transactions = await Transaction.find({ type: 'deposit' })
+        .populate('user', 'name email balance')
+        .sort({ createdAt: -1 })
+        .lean();
     res.json(transactions);
 };
 

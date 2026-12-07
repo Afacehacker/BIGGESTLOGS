@@ -9,7 +9,7 @@ const isLocalHost =
 // to eliminate CORS preflights and avoid ISP-level blocks/resets on *.onrender.com.
 const API = axios.create({
     baseURL: '/api',
-    timeout: 25000,
+    timeout: 35000,
 });
 
 API.interceptors.request.use((req) => {
@@ -24,7 +24,7 @@ API.interceptors.response.use(
     (response) => response,
     async (error) => {
         const config = error.config;
-        if (!config || config.method?.toLowerCase() !== 'get') {
+        if (!config || config.method?.toLowerCase() !== 'get' || config.url === '/ping') {
             return Promise.reject(error);
         }
 

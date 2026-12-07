@@ -187,7 +187,8 @@ const getOrders = async (req, res) => {
     const orders = await Order.find({})
         .populate('user', 'id name email')
         .populate('account', 'title platform price')
-        .sort({ createdAt: -1 });
+        .sort({ createdAt: -1 })
+        .lean();
     res.json(orders);
 };
 

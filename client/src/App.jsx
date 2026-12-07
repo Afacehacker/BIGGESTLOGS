@@ -45,7 +45,6 @@ function App() {
         const pingServer = () => {
             API.get('/ping').catch(() => {});
         };
-        pingServer();
 
         const interval = setInterval(pingServer, 600000);
         return () => clearInterval(interval);
