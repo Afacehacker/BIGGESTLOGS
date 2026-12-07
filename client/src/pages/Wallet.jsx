@@ -82,20 +82,20 @@ const Wallet = () => {
 
     return (
         <div className="bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-300 pb-32">
-            <div className="px-4 pt-6 sm:pt-8 max-w-lg mx-auto">
-                <h1 className="text-2xl font-black uppercase tracking-tight text-slate-900 dark:text-white mb-6">
+            <div className="px-3 sm:px-4 pt-5 sm:pt-8 max-w-lg mx-auto">
+                <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-slate-900 dark:text-white mb-5 sm:mb-6">
                     Fund Wallet 💳
                 </h1>
 
                 {/* Balance Card */}
-                <div className="bg-gradient-to-tr from-emerald-600 via-emerald-700 to-teal-800 rounded-3xl p-6 text-white shadow-xl mb-8 relative overflow-hidden">
+                <div className="bg-gradient-to-tr from-emerald-600 via-emerald-700 to-teal-800 rounded-3xl p-5 sm:p-6 text-white shadow-xl mb-6 sm:mb-8 relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-36 h-36 bg-white opacity-10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/3" />
                     <p className="text-emerald-100 font-bold text-xs uppercase tracking-widest mb-1">Available Balance</p>
-                    <h2 className="text-4xl font-black tracking-tight">₦{user.balance?.toLocaleString() || '0.00'}</h2>
+                    <h2 className="text-3xl sm:text-4xl font-black tracking-tight">₦{user.balance?.toLocaleString() || '0.00'}</h2>
                 </div>
 
                 {/* Bank Guidelines & Account Details */}
-                <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 shadow-sm mb-8 relative overflow-hidden">
+                <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm mb-6 sm:mb-8 relative overflow-hidden">
                     <div className="relative z-10">
                         <div className="flex items-center gap-3 mb-4">
                             <div className="bg-emerald-600 text-white p-2 rounded-xl shadow-md">
@@ -137,21 +137,23 @@ const Wallet = () => {
                         <div className="bg-emerald-50/50 dark:bg-slate-800/60 border border-emerald-100 dark:border-slate-700/60 rounded-2xl p-4">
                              <h4 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase mb-3 tracking-widest text-center">Transfer Details</h4>
                             <div className="grid grid-cols-1 gap-3">
-                                <div className="flex justify-between items-center text-xs font-bold">
-                                    <span className="text-slate-500 dark:text-slate-400 uppercase text-[10px]">Bank Name</span>
-                                    <span className="text-emerald-700 dark:text-emerald-300 uppercase font-black">{settings?.bankName || 'Loading...'}</span>
+                                <div className="flex justify-between items-center gap-2 text-xs font-bold">
+                                    <span className="text-slate-500 dark:text-slate-400 uppercase text-[10px] shrink-0">Bank Name</span>
+                                    <span className="text-emerald-700 dark:text-emerald-300 uppercase font-black text-right break-words">{settings?.bankName || 'Loading...'}</span>
                                 </div>
-                                <div className="flex justify-between items-center text-xs font-bold border-y border-emerald-100 dark:border-slate-700 py-2.5">
-                                    <span className="text-slate-500 dark:text-slate-400 uppercase text-[10px]">Account Name</span>
-                                    <span className="text-slate-900 dark:text-white uppercase font-extrabold">{settings?.accountName || 'Loading...'}</span>
+                                <div className="flex justify-between items-center gap-2 text-xs font-bold border-y border-emerald-100 dark:border-slate-700 py-2.5">
+                                    <span className="text-slate-500 dark:text-slate-400 uppercase text-[10px] shrink-0">Account Name</span>
+                                    <span className="text-slate-900 dark:text-white uppercase font-extrabold text-right break-words">{settings?.accountName || 'Loading...'}</span>
                                 </div>
-                                <div className="flex justify-between items-center text-xs font-bold">
-                                    <span className="text-slate-500 dark:text-slate-400 uppercase text-[10px]">Account Number</span>
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-lg font-black text-emerald-700 dark:text-emerald-400 tracking-tighter">{settings?.accountNumber || 'Loading...'}</span>
-                                        <button 
+                                <div className="flex justify-between items-center gap-2 text-xs font-bold">
+                                    <span className="text-slate-500 dark:text-slate-400 uppercase text-[10px] shrink-0">Account Number</span>
+                                    <div className="flex items-center gap-2 shrink-0">
+                                        <span className="text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-400 tracking-tighter">{settings?.accountNumber || 'Loading...'}</span>
+                                        <button
+                                            type="button"
+                                            aria-label="Copy account number"
                                             onClick={() => copyToClipboard(settings?.accountNumber || '')}
-                                            className="p-1.5 bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 rounded-lg shadow-xs border border-emerald-200 dark:border-slate-600 hover:bg-emerald-600 hover:text-white transition-all transform active:scale-90"
+                                            className="p-1.5 bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 rounded-lg shadow-sm border border-emerald-200 dark:border-slate-600 hover:bg-emerald-600 hover:text-white transition-all transform active:scale-90"
                                         >
                                             <Copy size={15} />
                                         </button>
@@ -176,7 +178,7 @@ const Wallet = () => {
                             <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Amount Sent (₦)</label>
                             <input
                                 type="number"
-                                className="w-full bg-slate-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3.5 text-slate-900 dark:text-white font-extrabold focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                                className="w-full bg-slate-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-4 py-3.5 text-base sm:text-sm text-slate-900 dark:text-white font-extrabold focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                                 placeholder="E.g. 5000"
                                 value={amount}
                                 onChange={(e) => setAmount(e.target.value)}
@@ -215,14 +217,14 @@ const Wallet = () => {
                         </p>
                     ) : (
                         transactions.map(tx => (
-                            <div key={tx._id} className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 p-4 rounded-2xl flex justify-between items-center shadow-xs">
-                                <div>
-                                    <p className="font-black text-xs text-slate-900 dark:text-white capitalize mb-1">{tx.description}</p>
+                            <div key={tx._id} className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 p-4 rounded-2xl flex justify-between items-center gap-3 shadow-sm">
+                                <div className="min-w-0 flex-1">
+                                    <p className="font-black text-xs text-slate-900 dark:text-white capitalize mb-1 truncate">{tx.description}</p>
                                     <p className="text-[11px] text-slate-400 font-bold">
                                         {new Date(tx.createdAt).toLocaleDateString()}
                                     </p>
                                 </div>
-                                <div className="text-right">
+                                <div className="text-right shrink-0">
                                     <p className={`font-black text-sm tracking-tight ${tx.type === 'deposit' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                                         {tx.type === 'deposit' ? '+' : '-'}₦{tx.amount.toLocaleString()}
                                     </p>

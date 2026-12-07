@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
-import { io } from 'socket.io-client';
 import { AuthContext } from './AuthContext';
 import API from '../services/api';
 
@@ -12,7 +11,7 @@ export const ChatProvider = ({ children }) => {
     const [unreadCount, setUnreadCount] = useState(0);
     const [isTyping, setIsTyping] = useState(false);
     const [socketInstance, setSocketInstance] = useState(null);
-    const socket = useRef();
+    const socket = useRef(null);
     const activeChatRef = useRef(null);
     const endpoint = import.meta.env.VITE_SOCKET_URL || 'https://biggestlogs.onrender.com';
 
@@ -21,7 +20,13 @@ export const ChatProvider = ({ children }) => {
     }, [activeChat]);
 
     useEffect(() => {
-        if (user?._id) {
+        if (!user?._id) return;
+
+        let cancelled = false;
+
+        // Dynamically load socket.io-client only for signed-in users to save data for guests
+        import('socket.io-client').then(({ io }) => {
+            if (cancelled) return;
             const s = io(endpoint);
             socket.current = s;
             setSocketInstance(s);
@@ -49,9 +54,10 @@ export const ChatProvider = ({ children }) => {
             s.on('getTyping', (data) => {
                 setIsTyping(data.isTyping);
             });
-        }
+        }).catch(() => {});
 
         return () => {
+            cancelled = true;
             if (socket.current) {
                 socket.current.disconnect();
                 socket.current = null;

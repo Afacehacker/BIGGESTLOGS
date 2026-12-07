@@ -1,76 +1,79 @@
+import { useState } from 'react';
 import { X, ShieldCheck, Zap, ShoppingCart, ArrowRight, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import PlatformIcon from './PlatformIcon';
+import { optimizeImageUrl, isVideoUrl } from '../utils/media';
+
+const formatCurrency = (val) =>
+    new Intl.NumberFormat('en-NG', {
+        style: 'currency',
+        currency: 'NGN',
+        minimumFractionDigits: 2,
+    }).format(val || 0).replace('NGN', '₦');
 
 const ProductPreviewModal = ({ account, onClose }) => {
     const navigate = useNavigate();
+    const [imgFailed, setImgFailed] = useState(false);
 
     if (!account) return null;
-
-    const formatCurrency = (val) => {
-        return new Intl.NumberFormat('en-NG', {
-            style: 'currency',
-            currency: 'NGN',
-            minimumFractionDigits: 2,
-        }).format(val || 0).replace('NGN', '₦');
-    };
 
     const handleBuyClick = () => {
         onClose();
         navigate(`/shop/${account._id}`);
     };
 
-    // Determine primary media/image url
-    const mediaUrl = account.image || (account.media && account.media.length > 0 ? account.media[0] : null);
-    const isVideo = mediaUrl && (mediaUrl.includes('/video/upload/') || mediaUrl.match(/\.(mp4|mov|avi|webm)$/i));
-
-    // Fallback platform image generators
-    const getFallbackPlatformImage = (platform = '') => {
-        const plat = platform.toLowerCase();
-        if (plat.includes('facebook')) return 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=600&q=80';
-        if (plat.includes('instagram')) return 'https://images.unsplash.com/photo-1611262588024-d12430b98920?auto=format&fit=crop&w=600&q=80';
-        if (plat.includes('twitter') || plat.includes('x')) return 'https://images.unsplash.com/photo-1611605698335-8b1569810432?auto=format&fit=crop&w=600&q=80';
-        if (plat.includes('tiktok')) return 'https://images.unsplash.com/photo-1598128558393-70ff21433be0?auto=format&fit=crop&w=600&q=80';
-        if (plat.includes('telegram')) return 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80';
-        return 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=600&q=80';
-    };
-
-    const displayImage = mediaUrl || getFallbackPlatformImage(account.platform);
+    const rawMediaUrl = account.image || (account.media && account.media.length > 0 ? account.media[0] : null);
+    const isVideo = isVideoUrl(rawMediaUrl);
+    const displayImage = rawMediaUrl && !isVideo ? optimizeImageUrl(rawMediaUrl, 640) : rawMediaUrl;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-fade-in">
-            <div 
-                className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl relative overflow-hidden max-h-[90vh] overflow-y-auto no-scrollbar"
+        <div
+            onClick={onClose}
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-fade-in"
+            role="dialog"
+            aria-modal="true"
+        >
+            <div
+                className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl relative overflow-hidden max-h-[90vh] overflow-y-auto no-scrollbar animate-scale-in"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Close Button */}
-                <button 
+                <button
+                    type="button"
                     onClick={onClose}
-                    className="absolute top-4 right-4 p-2.5 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors z-20"
+                    aria-label="Close preview"
+                    className="absolute top-3.5 right-3.5 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors z-20"
                 >
                     <X size={18} />
                 </button>
 
                 {/* PRODUCT PICTURE SHOWCASE BANNER */}
-                <div className="relative w-full rounded-2xl overflow-hidden aspect-video bg-slate-950 mb-4 border border-gray-100 dark:border-slate-800">
-                    {isVideo ? (
-                        <video 
-                            src={displayImage} 
-                            className="w-full h-full object-cover" 
-                            controls 
-                            autoPlay 
-                            muted 
-                            playsInline 
+                <div className="relative w-full rounded-2xl overflow-hidden aspect-video bg-slate-950 mb-4 border border-gray-100 dark:border-slate-800 flex items-center justify-center">
+                    {isVideo && rawMediaUrl ? (
+                        <video
+                            src={rawMediaUrl}
+                            className="w-full h-full object-cover"
+                            controls
+                            muted
+                            playsInline
+                            preload="metadata"
+                        />
+                    ) : displayImage && !imgFailed ? (
+                        <img
+                            src={displayImage}
+                            alt={account.title}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover"
+                            onError={() => setImgFailed(true)}
                         />
                     ) : (
-                        <img 
-                            src={displayImage} 
-                            alt={account.title} 
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                                e.target.onerror = null;
-                                e.target.src = getFallbackPlatformImage(account.platform || account.type || '');
-                            }}
-                        />
+                        <div className="w-full h-full bg-gradient-to-br from-emerald-900 via-slate-900 to-slate-950 flex flex-col items-center justify-center gap-2 p-4">
+                            <PlatformIcon platform={account.platform || account.type} className="w-16 h-16" iconSize={32} />
+                            <span className="text-xs font-extrabold uppercase tracking-widest text-emerald-300">
+                                {account.platform || 'Verified Asset'}
+                            </span>
+                        </div>
                     )}
 
                     <div className="absolute top-3 left-3 flex items-center gap-2">
@@ -79,23 +82,23 @@ const ProductPreviewModal = ({ account, onClose }) => {
                         </span>
                     </div>
 
-                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white drop-shadow-md">
+                    <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 text-white drop-shadow-md">
                         <span className="bg-emerald-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-1">
                             <Zap size={12} fill="currentColor" /> 1-Min Auto-Delivery
                         </span>
-                        <span className="bg-black/60 backdrop-blur-xs text-emerald-400 font-black text-[10px] px-2.5 py-0.5 rounded-full border border-emerald-400/30 flex items-center gap-1">
+                        <span className="bg-black/60 backdrop-blur-sm text-emerald-400 font-black text-[10px] px-2.5 py-0.5 rounded-full border border-emerald-400/30 flex items-center gap-1">
                             <CheckCircle size={12} /> {account.quality || 99}% Verified
                         </span>
                     </div>
                 </div>
 
-                <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-snug mb-2">
+                <h3 className="text-base sm:text-xl font-black text-slate-900 dark:text-white leading-snug mb-2">
                     {account.title}
                 </h3>
 
                 {/* Price & Stock info */}
-                <div className="flex items-center gap-3 mb-4 pb-3 border-b border-gray-100 dark:border-slate-800">
-                    <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mb-4 pb-3 border-b border-gray-100 dark:border-slate-800">
+                    <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">
                         {formatCurrency(account.price)}
                     </span>
                     <span className="text-xs bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold px-3 py-1 rounded-full">
@@ -105,18 +108,18 @@ const ProductPreviewModal = ({ account, onClose }) => {
 
                 {/* Account Details / Specs */}
                 <div className="space-y-3 mb-5">
-                    <div className="bg-emerald-50/50 dark:bg-slate-800/60 rounded-2xl p-4 text-xs space-y-2 text-slate-700 dark:text-slate-300 border border-emerald-100/60 dark:border-slate-700">
-                        <div className="flex justify-between font-extrabold">
-                            <span className="text-slate-500 dark:text-slate-400">Category / Type:</span>
-                            <span className="text-slate-900 dark:text-white uppercase">{account.type || 'Aged Account'}</span>
+                    <div className="bg-emerald-50/50 dark:bg-slate-800/60 rounded-2xl p-3.5 sm:p-4 text-xs space-y-2 text-slate-700 dark:text-slate-300 border border-emerald-100/60 dark:border-slate-700">
+                        <div className="flex justify-between gap-2 font-extrabold">
+                            <span className="text-slate-500 dark:text-slate-400 shrink-0">Category / Type:</span>
+                            <span className="text-slate-900 dark:text-white uppercase text-right">{account.type || 'Aged Account'}</span>
                         </div>
-                        <div className="flex justify-between font-extrabold">
-                            <span className="text-slate-500 dark:text-slate-400">Format Structure:</span>
-                            <span className="text-slate-900 dark:text-white">Email : Password : Cookies/2FA</span>
+                        <div className="flex justify-between gap-2 font-extrabold">
+                            <span className="text-slate-500 dark:text-slate-400 shrink-0">Format Structure:</span>
+                            <span className="text-slate-900 dark:text-white text-right">Email : Password : Cookies/2FA</span>
                         </div>
-                        <div className="flex justify-between font-extrabold">
-                            <span className="text-slate-500 dark:text-slate-400">Replacement Guarantee:</span>
-                            <span className="text-emerald-600 dark:text-emerald-400 font-black">24 Hours Auto Replacement</span>
+                        <div className="flex justify-between gap-2 font-extrabold">
+                            <span className="text-slate-500 dark:text-slate-400 shrink-0">Replacement:</span>
+                            <span className="text-emerald-600 dark:text-emerald-400 font-black text-right">24h Auto Replacement</span>
                         </div>
                     </div>
 
@@ -134,16 +137,18 @@ const ProductPreviewModal = ({ account, onClose }) => {
                 </div>
 
                 {/* Actions */}
-                <div className="grid grid-cols-2 gap-3">
-                    <button 
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                    <button
+                        type="button"
                         onClick={onClose}
-                        className="py-3.5 px-4 rounded-2xl border border-gray-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-extrabold text-xs hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                        className="py-3 sm:py-3.5 px-3 sm:px-4 rounded-2xl border border-gray-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-extrabold text-xs hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
                     >
                         Close Preview
                     </button>
-                    <button 
+                    <button
+                        type="button"
                         onClick={handleBuyClick}
-                        className="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 active:scale-95"
+                        className="py-3 sm:py-3.5 px-3 sm:px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-1.5 sm:gap-2 active:scale-95"
                     >
                         <ShoppingCart size={15} /> Buy Now <ArrowRight size={15} />
                     </button>
@@ -154,4 +159,3 @@ const ProductPreviewModal = ({ account, onClose }) => {
 };
 
 export default ProductPreviewModal;
-

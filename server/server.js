@@ -1,4 +1,5 @@
 const express = require('express');
+const compression = require('compression');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const path = require('path');
@@ -121,6 +122,7 @@ const io = initSocket(server, allowedOrigins);
 // Make io accessible in routes if needed
 app.set('socketio', io);
 
+app.use(compression());
 app.use(express.json());
 app.use(checkBlockedIp);
 

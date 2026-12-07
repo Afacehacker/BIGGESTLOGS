@@ -33,9 +33,12 @@ const getAccounts = async (req, res) => {
     else if (sort === 'price_desc') sortObj = { price: -1 };
 
     const accounts = await Account.find(query)
-        .select('-credentials -credentialsPool')
-        .sort(sortObj);
+        .select('-credentials -credentialsPool -__v -updatedAt')
+        .slice('media', 1)
+        .sort(sortObj)
+        .lean();
 
+    res.set('Cache-Control', 'no-cache');
     res.json(accounts);
 };
 

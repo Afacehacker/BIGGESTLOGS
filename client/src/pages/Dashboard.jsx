@@ -85,27 +85,28 @@ const Dashboard = () => {
 
     return (
         <div className="bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-300 pb-32">
-            <div className="px-4 pt-6 sm:pt-8 max-w-3xl mx-auto">
-                <div className="flex justify-between items-center mb-6">
-                    <div>
-                        <span className="text-xs font-extrabold uppercase tracking-widest text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
+            <div className="px-3 sm:px-4 pt-5 sm:pt-8 max-w-3xl mx-auto">
+                <div className="flex flex-wrap justify-between items-start sm:items-center gap-3 mb-6">
+                    <div className="min-w-0">
+                        <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800 inline-block">
                             Purchased Assets Vault
                         </span>
-                        <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight mt-2 mb-1">
+                        <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight mt-2 mb-1">
                             My Orders 📦
                         </h1>
                         <p className="text-slate-600 dark:text-slate-400 text-xs md:text-sm font-medium">
                             Access your purchased accounts and instant delivery vault.
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                         <button
+                            type="button"
                             onClick={() => setShowPasswordBox(!showPasswordBox)}
                             className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 px-3 py-2 rounded-2xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-emerald-500 flex items-center gap-1.5"
                         >
                             <Lock size={14} /> Security
                         </button>
-                        <div className="bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-4 py-2 rounded-2xl flex items-center gap-2 shadow-xs">
+                        <div className="bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-3.5 sm:px-4 py-2 rounded-2xl flex items-center gap-2 shadow-sm">
                             <Package size={18} />
                             <span className="font-extrabold text-sm">{orders.length}</span>
                         </div>
@@ -160,13 +161,13 @@ const Dashboard = () => {
                             const canClaimWarranty = order.status === 'completed' && (!order.warrantyStatus || order.warrantyStatus === 'none') && isWithin24Hours(order);
 
                             return (
-                                <div key={order._id} className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-gray-100 dark:border-slate-800 shadow-sm relative overflow-hidden">
-                                    <div className="flex justify-between items-start mb-3">
-                                        <div className="flex gap-3 items-center">
-                                            <div className="w-11 h-11 bg-emerald-600 text-white rounded-xl flex items-center justify-center font-black text-base uppercase shrink-0 shadow-sm">
+                                <div key={order._id} className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                                    <div className="flex justify-between items-start gap-2.5 mb-3">
+                                        <div className="flex gap-2.5 sm:gap-3 items-center min-w-0 flex-1">
+                                            <div className="w-10 h-10 sm:w-11 sm:h-11 bg-emerald-600 text-white rounded-xl flex items-center justify-center font-black text-base uppercase shrink-0 shadow-sm">
                                                 {order.account?.platform ? order.account.platform[0] : 'L'}
                                             </div>
-                                            <div>
+                                            <div className="min-w-0 flex-1">
                                                 <h3 className="font-extrabold text-slate-900 dark:text-white text-sm md:text-base leading-snug line-clamp-1">
                                                     {order.account?.title || 'Account Listing'}
                                                     {order.quantity > 1 && (
@@ -175,7 +176,7 @@ const Dashboard = () => {
                                                         </span>
                                                     )}
                                                 </h3>
-                                                <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest mt-0.5">
+                                                <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest mt-0.5 truncate">
                                                     Order ID: {order.orderId}
                                                     {order.totalPrice ? ` • ₦${order.totalPrice.toLocaleString()}` : ''}
                                                 </p>
@@ -195,7 +196,7 @@ const Dashboard = () => {
 
                                     {order.status === 'completed' && creds && (
                                         <div className="mt-4 pt-4 border-t border-gray-100 dark:border-slate-800">
-                                            <div className="flex items-center justify-between mb-2">
+                                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                                                 <p className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1">
                                                     <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400" /> Instant Delivery Vault
                                                 </p>
