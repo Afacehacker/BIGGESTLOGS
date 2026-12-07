@@ -27,7 +27,12 @@ export const ChatProvider = ({ children }) => {
         // Dynamically load socket.io-client only for signed-in users to save data for guests
         import('socket.io-client').then(({ io }) => {
             if (cancelled) return;
-            const s = io(endpoint);
+            const s = io(endpoint, {
+                reconnectionAttempts: 5,
+                reconnectionDelay: 3000,
+                reconnectionDelayMax: 15000,
+                timeout: 20000,
+            });
             socket.current = s;
             setSocketInstance(s);
             s.emit('addUser', { userId: user._id, isAdmin: user.isAdmin });

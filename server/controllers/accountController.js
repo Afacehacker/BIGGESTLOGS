@@ -34,12 +34,16 @@ const getAccounts = async (req, res) => {
 
     const accounts = await Account.find(query)
         .select('-credentials -credentialsPool -__v -updatedAt')
-        .slice('media', 1)
         .sort(sortObj)
         .lean();
 
+    const trimmedAccounts = accounts.map((acc) => ({
+        ...acc,
+        media: Array.isArray(acc.media) && acc.media.length > 0 ? [acc.media[0]] : [],
+    }));
+
     res.set('Cache-Control', 'no-cache');
-    res.json(accounts);
+    res.json(trimmedAccounts);
 };
 
 // @desc    Fetch all accounts for admin (includes credentials & pool)

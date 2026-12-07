@@ -1,5 +1,10 @@
 const express = require('express');
-const compression = require('compression');
+let compression = null;
+try {
+    compression = require('compression');
+} catch {
+    compression = null;
+}
 const dotenv = require('dotenv');
 const cors = require('cors');
 const path = require('path');
@@ -122,7 +127,9 @@ const io = initSocket(server, allowedOrigins);
 // Make io accessible in routes if needed
 app.set('socketio', io);
 
-app.use(compression());
+if (compression) {
+    app.use(compression());
+}
 app.use(express.json());
 app.use(checkBlockedIp);
 

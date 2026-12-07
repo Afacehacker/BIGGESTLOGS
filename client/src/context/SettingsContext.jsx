@@ -3,12 +3,22 @@ import API from '../services/api';
 
 export const SettingsContext = createContext();
 
+const SETTINGS_CACHE_KEY = 'cachedSettings_v1';
+const DEFAULT_SETTINGS = {
+    bankName: 'Rubies Microfinance Bank',
+    accountName: 'Afeez Salaudeen',
+    accountNumber: '8025329616',
+    telegramLink: 'https://t.me/boostnaija1'
+};
+
 export const SettingsProvider = ({ children }) => {
-    const [settings, setSettings] = useState({
-        bankName: 'Rubies Microfinance Bank',
-        accountName: 'Afeez Salaudeen',
-        accountNumber: '8025329616',
-        telegramLink: 'https://t.me/boostnaija1'
+    const [settings, setSettings] = useState(() => {
+        try {
+            const cached = localStorage.getItem(SETTINGS_CACHE_KEY);
+            return cached ? { ...DEFAULT_SETTINGS, ...JSON.parse(cached) } : DEFAULT_SETTINGS;
+        } catch {
+            return DEFAULT_SETTINGS;
+        }
     });
     const [settingsLoading, setSettingsLoading] = useState(true);
 
@@ -18,6 +28,11 @@ export const SettingsProvider = ({ children }) => {
                 const { data } = await API.get('/settings');
                 if (data) {
                     setSettings(data);
+                    try {
+                        localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(data));
+                    } catch {
+                        // Ignore storage errors
+                    }
                 }
             } catch (error) {
                 console.error('Failed to fetch settings:', error);
